@@ -20,6 +20,8 @@ function validatePosts(data: any): string[] {
   }
 
   const postRegex = /^https:\/\/x\.com\/[^/]+\/status\/\d+$/;
+  const seen = new Set<string>();
+
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
     if (typeof post !== 'string') {
@@ -28,6 +30,10 @@ function validatePosts(data: any): string[] {
     if (!postRegex.test(post)) {
       throw new Error(`Post at index ${i} does not match the required format: ${post}`);
     }
+    if (seen.has(post)) {
+      throw new Error(`Duplicate post address found: ${post}`);
+    }
+    seen.add(post);
   }
 
   return posts;
@@ -65,6 +71,10 @@ function main() {
     fs.writeFileSync(outputPath, JSON.stringify(jsonData, null, 2));
 
     console.log(`Success: Validated ${validatedPosts.length} posts.`);
+    console.log('Validated post addresses:');
+    for (const post of validatedPosts) {
+      console.log(post);
+    }
     console.log(`File copied from ${inputPath} to ${outputPath}`);
     process.exit(0);
   } catch (error: any) {
